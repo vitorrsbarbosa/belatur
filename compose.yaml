@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: belatur-postgres
+    environment:
+      POSTGRES_DB: passeios
+      POSTGRES_USER: belatur
+      POSTGRES_PASSWORD: belatur
+    ports:
+      - "5432:5432"
+    volumes:
+      - belatur_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U belatur -d passeios"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  belatur_postgres_data:

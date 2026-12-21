@@ -125,7 +125,7 @@ Quase toda sessão de código segue o mesmo fluxo de Git. Aprenda uma vez e repi
 1. Atualize a `main`: `git checkout main` e `git pull`.
 2. Crie uma branch com nome descritivo: `git checkout -b feat/nome-da-parte`.
 3. Trabalhe em commits pequenos, cada um com uma mensagem clara no imperativo, por exemplo `Adiciona validação no PasseioRequest`.
-4. Rode a aplicação e os testes antes de abrir o PR: `./mvnw verify`.
+4. Rode a aplicação e os testes antes de abrir o PR: `./gradlew check`.
 5. Faça `git push -u origin feat/nome-da-parte` e abra o pull request no GitHub.
 6. Na descrição do PR, escreva: **o que mudou**, **por que** e **como testar**.
 7. Antes do merge, leia o diff linha por linha na aba "Files changed", como se fosse o código de outra pessoa. Deixe pelo menos um comentário seu (uma dúvida, um ponto a melhorar). Isso treina revisão de código.
@@ -292,7 +292,7 @@ Organizar por funcionalidade (passeio, foto) e não por tipo (controllers, servi
 **Conceitos**
 
 - **Spring Initializr** (start.spring.io) gera o esqueleto do projeto com as dependências escolhidas.
-- **Maven** é a ferramenta de build: baixa dependências (listadas no `pom.xml`), compila, testa e empacota. O `mvnw` (Maven Wrapper) garante que todo mundo use a mesma versão do Maven.
+- **Gradle** é a ferramenta de build: baixa dependências (listadas no `build.gradle`), compila, testa e empacota. O `gradlew` (Gradle Wrapper) garante que todo mundo use a mesma versão do Gradle.
 - **Dependências escolhidas e para que servem:**
   - **Spring Web:** controllers REST e o servidor embutido.
   - **Spring Data JPA:** repositórios e o Hibernate.
@@ -306,7 +306,7 @@ Organizar por funcionalidade (passeio, foto) e não por tipo (controllers, servi
 **Passo a passo**
 
 1. Crie o repositório no GitHub com README e `.gitignore` de Java, e depois uma branch `feat/setup`.
-2. No Spring Initializr, escolha Maven, Java 21 e Spring Boot 4.1.x, com Spring Web, Spring Data JPA, PostgreSQL Driver, Validation e DevTools.
+2. No Spring Initializr, escolha Gradle - Groovy, Java 21 e Spring Boot 4.x, com Spring Web, Spring Data JPA, PostgreSQL Driver, Validation e DevTools.
 3. Suba o PostgreSQL, instalado ou no Docker, e crie um banco chamado `passeios`. Com Docker:
    ```
    docker run --name passeios-db -e POSTGRES_DB=passeios -e POSTGRES_USER=passeios -e POSTGRES_PASSWORD=troque-esta-senha -p 5432:5432 -d postgres:17
@@ -319,7 +319,7 @@ Organizar por funcionalidade (passeio, foto) e não por tipo (controllers, servi
    spring.jpa.hibernate.ddl-auto=update
    spring.jpa.show-sql=true
    ```
-5. Adicione o `springdoc-openapi-starter-webmvc-ui` na versão 3.x no `pom.xml` e veja se o `/swagger-ui.html` abre.
+5. Adicione o `springdoc-openapi-starter-webmvc-ui` na versão 3.x no `build.gradle` e veja se o `/swagger-ui.html` abre.
 6. Crie um controller com `GET /api/ping` e teste pelo Swagger:
    ```java
    @RestController
@@ -339,7 +339,7 @@ A sugestão é usar o Spring Boot 4.1 e não o 4.2, porque não deu para confirm
 
 **Como conferir**
 
-- `./mvnw spring-boot:run` sobe sem erro (com a variável `DB_PASSWORD` definida).
+- `./gradlew bootRun` sobe sem erro (com a variável `DB_PASSWORD` definida).
 - `http://localhost:8080/swagger-ui.html` abre e mostra o `GET /api/ping`.
 - O `GET /api/ping` devolve `{"status":"ok"}` com status 200.
 - Nenhuma senha aparece no repositório (`git log -p | grep -i senha` não acha nada).
@@ -806,7 +806,7 @@ Para um catálogo de passeios, apagar junto é o mais comum, porque uma foto nã
 2. Escreva o README com estas seções:
    - **Sobre:** uma frase sobre o sistema de passeios.
    - **Tecnologias:** Java 21, Spring Boot 4.1, PostgreSQL, Flyway, springdoc.
-   - **Como rodar:** pré-requisitos, o comando do Docker para o banco, a variável `DB_PASSWORD` e o `./mvnw spring-boot:run`.
+   - **Como rodar:** pré-requisitos, o comando do Docker para o banco, a variável `DB_PASSWORD` e o `./gradlew bootRun`.
    - **Endpoints:** a tabela de endpoints e o link local do Swagger.
    - **Decisões:** por que `BigDecimal`, por que `ProblemDetail`, o que acontece com as fotos ao apagar um passeio.
    - **Próximos passos:** testes, front em Angular, Docker, AWS (o roteiro dos próximos blocos).
@@ -854,7 +854,7 @@ Todo o bloco fica numa branch por sessão, com um PR cada, como no bloco 1.
 - **Estrutura AAA (Arrange, Act, Assert):** preparar os dados, executar a ação, conferir o resultado. Separe as três partes com uma linha em branco.
 - **AssertJ** (também já incluído) deixa as asserções legíveis: `assertThat(preco).isEqualByComparingTo("120.00")`.
 - **Um bom teste** testa uma coisa só, tem nome que diz o que se espera (`deveRecusarPrecoNegativo`) e não depende de outro teste.
-- **Onde ficam:** em `src/test/java`, no mesmo pacote da classe testada. Rode com `./mvnw test` ou pelo botão da IDE.
+- **Onde ficam:** em `src/test/java`, no mesmo pacote da classe testada. Rode com `./gradlew test` ou pelo botão da IDE.
 
 **Passo a passo**
 
@@ -888,14 +888,14 @@ Todo o bloco fica numa branch por sessão, com um PR cada, como no bloco 1.
    }
    ```
 6. Transforme o teste de título em branco num `@ParameterizedTest` com `@ValueSource(strings = {"", " ", "   "})`.
-7. Rode `./mvnw test` e veja o relatório.
+7. Rode `./gradlew test` e veja o relatório.
 8. Abra o PR e leia o diff antes do merge.
 
 **O que entregar:** PR com pelo menos 6 testes unitários passando.
 
 **Como conferir**
 
-- `./mvnw test` termina com `BUILD SUCCESS` e mostra o número de testes.
+- `./gradlew test` termina com `BUILD SUCCESSFUL` e mostra o número de testes.
 - Mude de propósito uma linha do `atualizar` (por exemplo, esqueça de trocar o destino) e veja o teste falhar. Depois desfaça. Um teste que nunca falha não protege nada.
 
 ---
@@ -944,7 +944,7 @@ Todo o bloco fica numa branch por sessão, com um PR cada, como no bloco 1.
    - `apagar` quando não existe: confira com `verify(repository, never()).deleteById(any())`.
    - `listar` com `realizados=true`, `false` e `null`: confira qual método do repository foi chamado.
 4. Faça o mesmo para o service de fotos, se você criou um.
-5. Adicione o plugin do **JaCoCo** ao `pom.xml` (procure "jacoco-maven-plugin" na documentação), rode `./mvnw verify` e abra `target/site/jacoco/index.html`.
+5. Adicione o plugin do **JaCoCo** ao `build.gradle` (`id 'jacoco'`), rode `./gradlew test jacocoTestReport` e abra `build/reports/jacoco/test/html/index.html`.
 6. Veja o que ficou sem cobertura no service e escreva os testes que faltam.
 7. Abra o PR e leia o diff antes do merge.
 
@@ -1050,7 +1050,7 @@ Todo o bloco fica numa branch por sessão, com um PR cada, como no bloco 1.
    - Criar e buscar um passeio (fluxo completo).
    - Os dados de exemplo da migration `V2` aparecem em `GET /api/passeios?realizados=true`.
    - Criar um passeio, adicionar fotos, apagar o passeio e conferir o comportamento que você escolheu no PR 5.
-5. Rode `./mvnw verify` e note quanto tempo os testes de integração levam comparado aos unitários.
+5. Rode `./gradlew check` e note quanto tempo os testes de integração levam comparado aos unitários.
 6. Abra o PR e leia o diff antes do merge.
 
 **O que entregar:** PR com os testes de integração passando.
@@ -1162,7 +1162,7 @@ Todo o bloco fica numa branch por sessão, com um PR cada, como no bloco 1.
 
 **Passo a passo**
 
-1. Suba a sua API (`./mvnw spring-boot:run`).
+1. Suba a sua API (`./gradlew bootRun`).
 2. No protótipo da sessão anterior, crie um `app.js` que busca os passeios realizados:
    ```javascript
    async function carregarPasseios() {
@@ -1711,7 +1711,7 @@ Todo o bloco fica numa branch por sessão, com um PR cada, como no bloco 1.
 **Como conferir**
 
 - `GET /api/passeios/mais-vistos` devolve os passeios em ordem de visualizações.
-- `./mvnw verify` passa com os testes novos.
+- `./gradlew check` passa com os testes novos.
 
 ---
 # Bloco 5: Docker, CI e AWS (1/2 a 19/2)
@@ -1765,30 +1765,30 @@ Todo o bloco fica numa branch por sessão, com um PR cada, como no bloco 1.
 **Conceitos**
 
 - **Dockerfile** é a receita da imagem. Instruções principais: `FROM` (imagem base), `WORKDIR` (pasta de trabalho), `COPY` (copiar arquivos), `RUN` (executar comando durante o build), `EXPOSE` (documentar a porta), `ENTRYPOINT` (comando ao iniciar).
-- **Build em múltiplos estágios (multi-stage):** o primeiro estágio tem o JDK e o Maven para compilar; o segundo só tem o JRE e o `.jar`. A imagem final fica menor e sem ferramentas de build.
-- **Cache de camadas:** o Docker reaproveita camadas que não mudaram. Copiar o `pom.xml` e baixar as dependências **antes** de copiar o código faz o build seguinte ser muito mais rápido.
-- **`.dockerignore`:** como o `.gitignore`, evita mandar `target/`, `.git/` e `front/node_modules/` para o build.
+- **Build em múltiplos estágios (multi-stage):** o primeiro estágio tem o JDK e o Gradle para compilar; o segundo só tem o JRE e o `.jar`. A imagem final fica menor e sem ferramentas de build.
+- **Cache de camadas:** o Docker reaproveita camadas que não mudaram. Copiar o `build.gradle` e `settings.gradle` e baixar as dependências **antes** de copiar o código faz o build seguinte ser muito mais rápido.
+- **`.dockerignore`:** como o `.gitignore`, evita mandar `build/`, `.gradle/`, `.git/` e `front/node_modules/` para o build.
 - **Configuração por variável de ambiente:** o Spring Boot lê `SPRING_DATASOURCE_URL` como `spring.datasource.url`. Assim a mesma imagem roda em qualquer ambiente.
 - **Não rodar como root:** por segurança, crie um usuário sem privilégios na imagem final.
 
 **Passo a passo**
 
 1. Crie a branch `feat/docker`.
-2. Crie o `.dockerignore` com `target/`, `.git/`, `.idea/`, `front/`.
+2. Crie o `.dockerignore` com `build/`, `.gradle/`, `.git/`, `.idea/`, `front/`.
 3. Crie o `Dockerfile` na raiz:
    ```dockerfile
    FROM eclipse-temurin:21-jdk AS build
    WORKDIR /app
-   COPY .mvn .mvn
-   COPY mvnw pom.xml ./
-   RUN ./mvnw -B dependency:go-offline
+   COPY gradle gradle
+   COPY gradlew build.gradle settings.gradle ./
+   RUN ./gradlew dependencies --no-daemon
    COPY src src
-   RUN ./mvnw -B package -DskipTests
+   RUN ./gradlew bootJar -x test --no-daemon
 
    FROM eclipse-temurin:21-jre
    WORKDIR /app
    RUN useradd --system --uid 1001 app
-   COPY --from=build /app/target/*.jar app.jar
+   COPY --from=build /app/build/libs/*-SNAPSHOT.jar app.jar
    USER app
    EXPOSE 8080
    ENTRYPOINT ["java", "-jar", "app.jar"]
@@ -1912,12 +1912,12 @@ Todo o bloco fica numa branch por sessão, com um PR cada, como no bloco 1.
            with:
              distribution: temurin
              java-version: '21'
-             cache: maven
+             cache: gradle
          - name: Build e testes
-           run: ./mvnw -B verify
+           run: ./gradlew check --no-daemon
    ```
    As versões das actions (`@v4`) podem ter atualização; confira no README de cada uma.
-3. Se o `mvnw` não estiver executável no Git, rode `git update-index --chmod=+x mvnw` e commite.
+3. Se o `gradlew` não estiver executável no Git, rode `git update-index --chmod=+x gradlew` e commite.
 4. Faça push e abra o PR: a aba "Checks" mostra o pipeline rodando.
 5. Faça um commit que quebra um teste de propósito, veja o CI falhar e leia o log do erro na aba Actions. Depois corrija.
 6. Adicione um segundo job `front` que roda `npm ci` e os testes do Angular em modo sem navegador gráfico (procure na documentação do Angular como rodar `ng test` em CI).
@@ -1936,7 +1936,7 @@ Todo o bloco fica numa branch por sessão, com um PR cada, como no bloco 1.
 
 **Conceitos**
 
-- **Cache de dependências:** o `cache: maven` do `setup-java` guarda as dependências entre execuções e deixa o CI mais rápido.
+- **Cache de dependências:** o `cache: gradle` do `setup-java` guarda as dependências entre execuções e deixa o CI mais rápido.
 - **Artefatos:** arquivos que o pipeline guarda para você baixar, como o relatório do JaCoCo.
 - **Badge:** a imagem "CI passing" no README mostra que o projeto está saudável.
 - **GitHub Container Registry (GHCR):** registro de imagens do próprio GitHub, ligado ao repositório. O pipeline se autentica com o `GITHUB_TOKEN`, sem você criar senha.
@@ -2010,7 +2010,7 @@ Todo o bloco fica numa branch por sessão, com um PR cada, como no bloco 1.
 1. Crie a branch `feat/upload-s3`.
 2. No console da AWS, crie um bucket na sua região, com um nome único (por exemplo, `passeios-fotos-seunome`), deixando o **bloqueio de acesso público ligado**.
 3. Pela CLI, teste: `aws s3 cp alguma-foto.jpg s3://SEU-BUCKET/teste.jpg` e `aws s3 ls s3://SEU-BUCKET`.
-4. Adicione ao `pom.xml` o SDK da AWS para o S3 (`software.amazon.awssdk:s3`, de preferência pelo BOM `software.amazon.awssdk:bom`).
+4. Adicione ao `build.gradle` o SDK da AWS para o S3 (`software.amazon.awssdk:s3`, de preferência pelo BOM `software.amazon.awssdk:bom`).
 5. Crie uma migration `V3__foto_s3.sql` que adiciona a coluna `chave_s3 VARCHAR(500)` na tabela `foto` e deixa `url` aceitar nulo. Uma foto passa a ter **ou** uma URL externa **ou** uma chave no S3. Atualize a entidade.
 6. Crie uma configuração com os beans `S3Client` e `S3Presigner` para a sua região, e as propriedades `app.s3.bucket` e `app.s3.regiao` no `application.properties`.
 7. Crie o `ArmazenamentoFotosService` com o método `enviar(Long passeioId, MultipartFile arquivo)`: gere uma chave única (`passeios/{id}/{UUID}.jpg`), envie com `PutObjectRequest` (informando o `contentType`) e devolva a chave.
@@ -2244,7 +2244,7 @@ Todo o bloco fica numa branch por sessão, com um PR cada, como no bloco 1.
 3. Peça à IA os testes, mostrando a classe e um teste seu como exemplo de estilo.
 4. Revise cada teste gerado: ele confere o comportamento certo? A asserção é forte? Há caso de borda faltando? Corrija ou apague os fracos.
 5. Pergunte à IA "que casos de borda este método tem?" e compare com os que você teria pensado.
-6. (Opcional) Rode o PIT (`pitest-maven`) no pacote do passeio e veja que mutações sobreviveram. Escreva testes para matar 2 delas.
+6. (Opcional) Rode o PIT (`info.solidsoft.pitest` / `./gradlew pitest`) no pacote do passeio e veja que mutações sobreviveram. Escreva testes para matar 2 delas.
 7. Abra o PR e, na descrição, diga quais testes vieram da IA e o que você mudou neles.
 
 **O que entregar:** PR com os testes novos, revisados por você.
@@ -2267,7 +2267,7 @@ Todo o bloco fica numa branch por sessão, com um PR cada, como no bloco 1.
 **Passo a passo**
 
 1. Crie a branch `refactor/ia`.
-2. Rode `./mvnw verify` e confirme que tudo está verde.
+2. Rode `./gradlew check` e confirme que tudo está verde.
 3. Peça à IA uma revisão do `PasseioService` e do `TratadorDeErros` apontando code smells.
 4. Escolha 2 ou 3 sugestões que você concorda e aplique uma de cada vez, com commit e testes rodando a cada uma. Use as refatorações automáticas da IDE (Rename, Extract Method) sempre que possível.
 5. Recuse pelo menos uma sugestão que você não acha boa e escreva por quê.
@@ -2299,7 +2299,7 @@ Todo o bloco fica numa branch por sessão, com um PR cada, como no bloco 1.
 
 1. Instale o **Ollama** e baixe um modelo pequeno: `ollama pull llama3.2` (ou outro modelo leve da biblioteca do Ollama). Teste no terminal: `ollama run llama3.2 "Explique o que é uma API REST em uma frase"`.
 2. Crie a branch `feat/ia`.
-3. Adicione ao `pom.xml` o BOM do Spring AI e o starter do Ollama (`spring-ai-starter-model-ollama`).
+3. Adicione ao `build.gradle` o BOM do Spring AI e o starter do Ollama (`spring-ai-starter-model-ollama`).
 4. Configure:
    ```properties
    spring.ai.ollama.base-url=http://localhost:11434
@@ -2410,7 +2410,7 @@ Todo o bloco fica numa branch por sessão, com um PR cada, como no bloco 1.
 
 **O que entregar:** testes e tratamento de erro da função de IA.
 
-**Como conferir:** com o Ollama desligado, a API devolve 503 com `ProblemDetail`, e `./mvnw verify` passa sem precisar do modelo rodando.
+**Como conferir:** com o Ollama desligado, a API devolve 503 com `ProblemDetail`, e `./gradlew check` passa sem precisar do modelo rodando.
 
 ---
 

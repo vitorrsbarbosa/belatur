@@ -1,7 +1,8 @@
 package com.travel.belatur.passeio;
 
-import java.util.List;
-
+import java.time.LocalDate;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,8 +26,17 @@ public class PasseioService {
 
     }
 
-    public List<PasseioResponse> listarPasseios() {
-        return repository.findAll().stream().map(PasseioResponse::de).toList();
+    public Page<PasseioResponse> listar(Boolean realizados, Pageable pageable) {
+        LocalDate hoje = LocalDate.now();
+        Page<Passeio> pagina;
+        if (Boolean.TRUE.equals(realizados)) {
+            pagina = repository.findByDataBefore(hoje, pageable);
+        } else if (Boolean.FALSE.equals(realizados)) {
+            pagina = repository.findByDataGreaterThanEqual(hoje, pageable);
+        } else {
+            pagina = repository.findAll(pageable);
+        }
+        return pagina.map(PasseioResponse::de);
     }
 
     public PasseioResponse buscar(Long id) {

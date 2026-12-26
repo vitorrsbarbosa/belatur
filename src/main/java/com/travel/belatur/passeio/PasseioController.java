@@ -2,6 +2,7 @@ package com.travel.belatur.passeio;
 
 import java.net.URI;
 
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
@@ -39,7 +40,7 @@ public class PasseioController {
 
     @GetMapping
     public PagedModel<PasseioResponse> listar(@RequestParam(required = false) Boolean realizados,
-            @PageableDefault(size = 10, sort = "data", direction = Sort.Direction.DESC) Pageable pageable) {
+            @ParameterObject @PageableDefault(size = 10, sort = "data", direction = Sort.Direction.DESC) Pageable pageable) {
         return new PagedModel<>(service.listar(realizados, pageable));
     }
 

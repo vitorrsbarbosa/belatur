@@ -22,6 +22,8 @@ import org.springframework.web.util.UriComponentsBuilder;
 import com.travel.belatur.passeio.dto.PasseioRequest;
 import com.travel.belatur.passeio.dto.PasseioResponse;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/api/passeios")
 public class PasseioController {
@@ -32,7 +34,7 @@ public class PasseioController {
     }
 
     @PostMapping
-    public ResponseEntity<PasseioResponse> criarPasseio(@RequestBody PasseioRequest request, UriComponentsBuilder uri) {
+    public ResponseEntity<PasseioResponse> criarPasseio(@Valid @RequestBody PasseioRequest request, UriComponentsBuilder uri) {
         PasseioResponse criado = service.criarPasseio(request);
         URI local = uri.path("/api/passeios/{id}").buildAndExpand(criado.id()).toUri();
         return ResponseEntity.created(local).body(criado);
@@ -50,12 +52,12 @@ public class PasseioController {
     }
 
     @PutMapping("/{id}")
-    public PasseioResponse atualizar(@PathVariable Long id, @RequestBody PasseioRequest request) {
+    public PasseioResponse atualizar(@PathVariable Long id, @Valid @RequestBody PasseioRequest request) {
         return service.atualizar(id, request);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> apagar(@PathVariable Long id){
+    public ResponseEntity<Void> apagar(@PathVariable Long id) {
         service.apagar(id);
         return ResponseEntity.noContent().build();
     }

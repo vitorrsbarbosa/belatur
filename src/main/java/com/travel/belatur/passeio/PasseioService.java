@@ -3,11 +3,9 @@ package com.travel.belatur.passeio;
 import java.time.LocalDate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
-
+import com.travel.belatur.erro.PasseioNaoEncontradoException;
 import com.travel.belatur.passeio.dto.PasseioRequest;
 import com.travel.belatur.passeio.dto.PasseioResponse;
 
@@ -53,7 +51,7 @@ public class PasseioService {
 
     public void apagar(Long id) {
         if (!repository.existsById(id)) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Passeio " + id + " não existe.");
+            throw new PasseioNaoEncontradoException(id);
         } else {
             repository.deleteById(id);
         }
@@ -62,8 +60,6 @@ public class PasseioService {
     private Passeio buscarEntidade(Long id) {
         return repository
                 .findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Passeio " + id + " não encontrado."));
+                .orElseThrow(() -> new PasseioNaoEncontradoException(id));
     }
 }

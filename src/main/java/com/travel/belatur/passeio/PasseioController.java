@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import com.travel.belatur.passeio.dto.PasseioDetalheResponse;
 import com.travel.belatur.passeio.dto.PasseioRequest;
 import com.travel.belatur.passeio.dto.PasseioResponse;
 
@@ -47,7 +48,7 @@ public class PasseioController {
     }
 
     @GetMapping("/{id}")
-    public PasseioResponse buscar(@PathVariable Long id) {
+    public PasseioDetalheResponse buscar(@PathVariable Long id) {
         return service.buscar(id);
     }
 

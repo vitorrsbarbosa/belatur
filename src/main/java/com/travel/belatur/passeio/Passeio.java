@@ -2,6 +2,10 @@ package com.travel.belatur.passeio;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.travel.belatur.foto.Foto;
 
 import jakarta.persistence.*;
 
@@ -21,8 +25,12 @@ public class Passeio {
     private LocalDate data;
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal preco;
-    
-    protected Passeio(){}
+
+    @OneToMany(mappedBy = "passeio", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Foto> fotos = new ArrayList<>();
+
+    protected Passeio() {
+    }
 
     public Passeio(String titulo, String descricao, String destino, LocalDate data, BigDecimal preco) {
         this.titulo = titulo;
@@ -79,7 +87,15 @@ public class Passeio {
     public void setPreco(BigDecimal preco) {
         this.preco = preco;
     }
-    
+
+    public List<Foto> getFotos() {
+        return fotos;
+    }
+
+    public void setFotos(List<Foto> fotos) {
+        this.fotos = fotos;
+    }
+
     public void atualizarPasseio(String titulo, String descricao, String destino, LocalDate data, BigDecimal preco) {
         this.titulo = titulo;
         this.descricao = descricao;

@@ -30,4 +30,11 @@ public class TratadorDeErros {
         return problemDetail;
     }
 
+    @ExceptionHandler
+    public ProblemDetail fotoNaoEncontrada(FotoNaoEncontradaException e){
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+        problemDetail.setTitle("Foto não encontrada.");
+        return problemDetail;
+    }
+
 }

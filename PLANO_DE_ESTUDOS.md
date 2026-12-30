@@ -309,12 +309,12 @@ Organizar por funcionalidade (passeio, foto) e não por tipo (controllers, servi
 2. No Spring Initializr, escolha Gradle - Groovy, Java 21 e Spring Boot 4.x, com Spring Web, Spring Data JPA, PostgreSQL Driver, Validation e DevTools.
 3. Suba o PostgreSQL, instalado ou no Docker, e crie um banco chamado `passeios`. Com Docker:
    ```
-   docker run --name passeios-db -e POSTGRES_DB=passeios -e POSTGRES_USER=passeios -e POSTGRES_PASSWORD=troque-esta-senha -p 5432:5432 -d postgres:17
+   docker run --name passeios-db -e POSTGRES_DB=passeios -e POSTGRES_USER=belatur -e POSTGRES_PASSWORD="$DB_PASSWORD" -p 5432:5432 -d postgres:17
    ```
 4. No `application.properties`, configure a conexão com o banco, deixe a senha numa variável de ambiente e use `ddl-auto=update` por enquanto:
    ```properties
    spring.datasource.url=jdbc:postgresql://localhost:5432/passeios
-   spring.datasource.username=passeios
+   spring.datasource.username=belatur
    spring.datasource.password=${DB_PASSWORD}
    spring.jpa.hibernate.ddl-auto=update
    spring.jpa.show-sql=true
@@ -453,7 +453,7 @@ A sugestão é usar o Spring Boot 4.1 e não o 4.2, porque não deu para confirm
 
 - O POST devolve **201**, o corpo com o `id` gerado e o cabeçalho `Location`.
 - O GET devolve a lista com os passeios criados.
-- No banco (`docker exec -it passeios-db psql -U passeios -d passeios` e depois `\d passeio`), a tabela existe com as colunas certas e `preco` é `numeric(10,2)`.
+- No banco (`docker exec -it passeios-db psql -U belatur -d passeios` e depois `\d passeio`), a tabela existe com as colunas certas e `preco` é `numeric(10,2)`.
 - A entidade não aparece direto na resposta: o controller devolve só DTOs.
 
 ---
@@ -1746,8 +1746,8 @@ Todo o bloco fica numa branch por sessão, com um PR cada, como no bloco 1.
 4. Recrie o PostgreSQL com um volume nomeado, para os dados sobreviverem:
    ```
    docker rm -f passeios-db
-   docker run --name passeios-db -e POSTGRES_DB=passeios -e POSTGRES_USER=passeios \
-     -e POSTGRES_PASSWORD=troque-esta-senha -p 5432:5432 -v passeios-pgdata:/var/lib/postgresql/data -d postgres:17
+   docker run --name passeios-db -e POSTGRES_DB=passeios -e POSTGRES_USER=belatur \
+     -e POSTGRES_PASSWORD="$DB_PASSWORD" -p 5432:5432 -v passeios-pgdata:/var/lib/postgresql/data -d postgres:17
    ```
 5. Apague o contêiner e crie de novo com o mesmo volume: os dados continuam lá.
 6. Limpe o que não usa: `docker system df` mostra o espaço e `docker image prune` apaga imagens soltas.
@@ -1799,7 +1799,7 @@ Todo o bloco fica numa branch por sessão, com um PR cada, como no bloco 1.
    ```
    docker run --rm -p 8080:8080 \
      -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5432/passeios \
-     -e DB_PASSWORD=troque-esta-senha passeios-api:local
+     -e DB_PASSWORD="$DB_PASSWORD" passeios-api:local
    ```
    No Linux, se `host.docker.internal` não funcionar, adicione `--add-host=host.docker.internal:host-gateway`.
 6. Mude uma linha do código e construa de novo: repare que a camada de dependências veio do cache.
@@ -1829,12 +1829,12 @@ Todo o bloco fica numa branch por sessão, com um PR cada, como no bloco 1.
        image: postgres:17
        environment:
          POSTGRES_DB: passeios
-         POSTGRES_USER: passeios
+         POSTGRES_USER: belatur
          POSTGRES_PASSWORD: ${DB_PASSWORD}
        volumes:
          - pgdata:/var/lib/postgresql/data
        healthcheck:
-         test: ["CMD-SHELL", "pg_isready -U passeios -d passeios"]
+         test: ["CMD-SHELL", "pg_isready -U belatur -d passeios"]
          interval: 5s
          retries: 10
 
